@@ -86,6 +86,8 @@ Return the quotient of two numbers.
 
 ## License
 
+Last verified: Dec 2026
+
 The MIT License (MIT)
 
 Copyright (c) 2024
