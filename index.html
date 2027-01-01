@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .calculator {
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 400px;
+            padding: 1.5rem;
+        }
+
+        .display {
+            background: #1a1a2e;
+            color: #ffffff;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            text-align: right;
+            box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .display-screen {
+            font-size: 2.5rem;
+            font-weight: 300;
+            word-wrap: break-word;
+            word-break: break-all;
+            height: 3.2rem;
+            overflow: hidden;
+        }
+
+        .display-error {
+            color: #ff6b6b;
+            font-weight: 600;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 12px;
+            padding: 1.25rem;
+            font-size: 1.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            touch-action: manipulation;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-digit {
+            background: #f8f9fa;
+            color: #2d3436;
+        }
+
+        .btn-digit:active {
+            background: #e9ecef;
+        }
+
+        .btn-decimal {
+            background: #f8f9fa;
+            color: #2d3436;
+        }
+
+        .btn-decimal:active {
+            background: #e9ecef;
+        }
+
+        .btn-operation {
+            background: #74b9ff;
+            color: #ffffff;
+        }
+
+        .btn-operation:active {
+            background: #0984e3;
+        }
+
+        .btn-clear {
+            background: #ff6b6b;
+            color: #ffffff;
+        }
+
+        .btn-clear:active {
+            background: #d63031;
+        }
+
+        .btn-equals {
+            background: #00b894;
+            color: #ffffff;
+            grid-column: span 2;
+        }
+
+        .btn-equals:active {
+            background: #00a884;
+        }
+
+        @media (max-width: 480px) {
+            .calculator {
+                padding: 1rem;
+            }
+
+            .display {
+                padding: 1rem;
+                margin-bottom: 1rem;
+            }
+
+            .display-screen {
+                font-size: 2rem;
+                height: 2.6rem;
+            }
+
+            .btn {
+                padding: 1rem;
+                font-size: 1.25rem;
+            }
+        }
+
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: linear-gradient(135deg, #2c3e50 0%, #000000 100%);
+            }
+
+            .calculator {
+                background: #2d3436;
+            }
+
+            .display {
+                background: #1a1a2e;
+            }
+
+            .btn-digit {
+                background: #636e72;
+                color: #ffffff;
+            }
+
+            .btn-digit:active {
+                background: #b2bec3;
+            }
+
+            .btn-decimal {
+                background: #636e72;
+                color: #ffffff;
+            }
+
+            .btn-decimal:active {
+                background: #b2bec3;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator" role="application" aria-label="Calculator">
+        <div class="display" role="region" aria-live="polite" aria-atomic="true">
+            <div id="display-screen" class="display-screen" aria-label="Display">0</div>
+        </div>
+        <div class="buttons">
+            <button type="button" class="btn btn-clear" aria-label="Clear" onclick="clearDisplay()">C</button>
+            <button type="button" class="btn btn-operation" aria-label="Divide" onclick="setOperation('/')">÷</button>
+            <button type="button" class="btn btn-operation" aria-label="Multiply" onclick="setOperation('×')">×</button>
+            <button type="button" class="btn btn-operation" aria-label="Subtract" onclick="setOperation('-')">−</button>
+            <button type="button" class="btn btn-digit" aria-label="7" onclick="appendDigit('7')">7</button>
+            <button type="button" class="btn btn-digit" aria-label="8" onclick="appendDigit('8')">8</button>
+            <button type="button" class="btn btn-digit" aria-label="9" onclick="appendDigit('9')">9</button>
+            <button type="button" class="btn btn-operation" aria-label="Add" onclick="setOperation('+')">+</button>
+            <button type="button" class="btn btn-digit" aria-label="4" onclick="appendDigit('4')">4</button>
+            <button type="button" class="btn btn-digit" aria-label="5" onclick="appendDigit('5')">5</button>
+            <button type="button" class="btn btn-digit" aria-label="6" onclick="appendDigit('6')">6</button>
+            <button type="button" class="btn btn-digit" aria-label="1" onclick="appendDigit('1')">1</button>
+            <button type="button" class="btn btn-digit" aria-label="2" onclick="appendDigit('2')">2</button>
+            <button type="button" class="btn btn-digit" aria-label="3" onclick="appendDigit('3')">3</button>
+            <button type="button" class="btn btn-digit" aria-label="0" onclick="appendDigit('0')">0</button>
+            <button type="button" class="btn btn-decimal" aria-label="Decimal point" onclick="appendDecimal()">.</button>
+            <button type="button" class="btn btn-equals" aria-label="Equals" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <script>
+        // Calculator logic mirroring the Python Calculator class
+        const Calculator = {
+            add(a, b) {
+                return a + b;
+            },
+            subtract(a, b) {
+                return a - b;
+            },
+            multiply(a, b) {
+                return a * b;
+            },
+            divide(a, b) {
+                if (b === 0) {
+                    throw new Error('Cannot divide by zero.');
+                }
+                return a / b;
+            }
+        };
+
+        // Operation symbols map to Calculator methods
+        const OPERATIONS = {
+            '+': 'add',
+            '-': 'subtract',
+            '×': 'multiply',
+            '/': 'divide'
+        };
+
+        // State
+        let currentValue = '0';
+        let previousValue = null;
+        let pendingOperation = null;
+        let shouldResetDisplay = false;
+        let errorShown = false;
+
+        const displayScreen = document.getElementById('display-screen');
+
+        function updateDisplay(value) {
+            currentValue = String(value);
+            errorShown = false;
+            displayScreen.textContent = currentValue;
+            displayScreen.classList.remove('display-error');
+            displayScreen.setAttribute('aria-label', currentValue);
+        }
+
+        function showError(message) {
+            displayScreen.textContent = message;
+            displayScreen.classList.add('display-error');
+            displayScreen.setAttribute('aria-label', message);
+            errorShown = true;
+        }
+
+        function appendDigit(digit) {
+            if (errorShown) {
+                clearDisplay();
+            }
+            if (shouldResetDisplay) {
+                currentValue = '';
+                shouldResetDisplay = false;
+            }
+            if (currentValue === '0') {
+                currentValue = digit;
+            } else {
+                currentValue += digit;
+            }
+            updateDisplay(currentValue);
+        }
+
+        function appendDecimal() {
+            if (errorShown) {
+                clearDisplay();
+            }
+            if (shouldResetDisplay) {
+                currentValue = '0';
+                shouldResetDisplay = false;
+            }
+            if (!currentValue.includes('.')) {
+                currentValue += '.';
+            }
+            updateDisplay(currentValue);
+        }
+
+        function clearDisplay() {
+            currentValue = '0';
+            previousValue = null;
+            pendingOperation = null;
+            shouldResetDisplay = false;
+            errorShown = false;
+            updateDisplay('0');
+        }
+
+        function setOperation(op) {
+            if (errorShown) {
+                return;
+            }
+
+            const inputValue = parseFloat(currentValue);
+
+            if (previousValue === null) {
+                previousValue = inputValue;
+            } else if (pendingOperation) {
+                try {
+                    const result = Calculator[OPERATIONS[pendingOperation]](previousValue, inputValue);
+                    previousValue = result;
+                    updateDisplay(formatResult(result));
+                } catch (e) {
+                    showError('Error: Cannot divide by zero');
+                    previousValue = null;
+                    pendingOperation = null;
+                    return;
+                }
+            }
+
+            pendingOperation = op;
+            shouldResetDisplay = true;
+        }
+
+        function calculate() {
+            if (errorShown || pendingOperation === null || previousValue === null) {
+                return;
+            }
+
+            const inputValue = parseFloat(currentValue);
+
+            try {
+                const result = Calculator[OPERATIONS[pendingOperation]](previousValue, inputValue);
+                currentValue = formatResult(result);
+                previousValue = null;
+                pendingOperation = null;
+                shouldResetDisplay = true;
+                updateDisplay(currentValue);
+            } catch (e) {
+                showError('Error: Cannot divide by zero');
+                previousValue = null;
+                pendingOperation = null;
+            }
+        }
+
+        function formatResult(value) {
+            // Handle floating point precision issues
+            let formatted = Number.parseFloat(value.toFixed(10)).toString();
+            // Remove trailing zeros after decimal point but keep at least one digit
+            if (formatted.includes('.')) {
+                formatted = formatted.replace(/0+$/, '').replace(/\.$/, '');
+            }
+            return formatted;
+        }
+
+        // Keyboard support
+        document.addEventListener('keydown', (event) => {
+            if (errorShown && event.key !== 'Escape' && event.key !== 'c' && event.key !== 'C') {
+                return;
+            }
+
+            if ((event.key >= '0' && event.key <= '9')) {
+                appendDigit(event.key);
+            } else if (event.key === '.') {
+                appendDecimal();
+            } else if (event.key === '+' || event.key === '-') {
+                setOperation(event.key);
+            } else if (event.key === '*') {
+                setOperation('×');
+            } else if (event.key === '/') {
+                setOperation('/');
+            } else if (event.key === 'Enter' || event.key === '=') {
+                event.preventDefault();
+                calculate();
+            } else if (event.key === 'Escape' || event.key === 'c' || event.key === 'C') {
+                clearDisplay();
+            }
+        });
+    </script>
+</body>
+</html>
